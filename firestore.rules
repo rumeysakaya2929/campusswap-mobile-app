@@ -1,0 +1,60 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isUniversityAccount() {
+      return request.auth != null
+        && request.auth.token.email is string
+        && request.auth.token.email.matches('.*@usr\\.aku\\.edu\\.tr$');
+    }
+
+    function hasValidListingFields(data) {
+      return data.keys().hasOnly([
+          'title',
+          'price',
+          'category',
+          'condition',
+          'isTradeable',
+          'image',
+          'userEmail',
+          'createdAt'
+        ])
+        && data.keys().hasAll([
+          'title',
+          'price',
+          'category',
+          'condition',
+          'isTradeable',
+          'image',
+          'userEmail',
+          'createdAt'
+        ])
+        && data.title is string
+        && data.price is string
+        && data.category is string
+        && data.condition is string
+        && data.isTradeable is bool
+        && (data.image == null || data.image is string)
+        && data.userEmail is string
+        && data.createdAt is timestamp;
+    }
+
+    match /listings/{listingId} {
+      allow read: if isUniversityAccount();
+
+      allow create: if isUniversityAccount()
+        && hasValidListingFields(request.resource.data)
+        && request.resource.data.userEmail == request.auth.token.email
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isUniversityAccount()
+        && resource.data.userEmail == request.auth.token.email
+        && hasValidListingFields(request.resource.data)
+        && request.resource.data.userEmail == resource.data.userEmail
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      allow delete: if isUniversityAccount()
+        && resource.data.userEmail == request.auth.token.email;
+    }
+  }
+}

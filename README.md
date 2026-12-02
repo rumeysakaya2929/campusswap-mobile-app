@@ -74,7 +74,7 @@ The app reads these `EXPO_PUBLIC_FIREBASE_*` variables in `src/firebaseConfig.js
 
 ### 3. Configure Firestore security rules
 
-The repository includes `firestore.rules` to restrict listing access to signed-in accounts using the university email domain and to allow only the listing owner to edit or delete their listing.
+The repository includes `firestore.rules` to restrict listing access to signed-in accounts using the university email domain and to allow only the listing owner to edit or delete their listing. These rules are version-controlled in GitHub; they become active in Firebase only after you deploy them to your Firebase project.
 
 To deploy the rules with the Firebase CLI:
 

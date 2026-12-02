@@ -8,7 +8,7 @@ CampusSwap is a mobile marketplace concept for university students to list, disc
 - University email-domain check for `@usr.aku.edu.tr` accounts
 - Real-time listing updates with Cloud Firestore
 - Create, edit, and delete listing flows
-- Search suggestions and category filtering
+- Search and category filtering
 - Product photo selection from the device gallery
 - Optional item exchange setting
 - Contact sellers and prepare exchange offers through the device's email app
@@ -37,6 +37,8 @@ CampusSwap is a mobile marketplace concept for university students to list, disc
 │   │   └── edit.tsx
 │   └── firebaseConfig.js
 ├── app.json
+├── firebase.json
+├── firestore.rules
 ├── package.json
 ├── package-lock.json
 ├── tsconfig.json
@@ -46,28 +48,60 @@ CampusSwap is a mobile marketplace concept for university students to list, disc
 
 ## Getting Started
 
-1. Install the dependencies:
+### 1. Install dependencies
 
-   ```bash
-   npm install
-   ```
+```bash
+npm install
+```
 
-2. Copy `.env.example` to `.env.local` and fill in the Firebase configuration values for your own Firebase project.
+### 2. Configure Firebase
 
-3. Start the Expo development server:
+Copy `.env.example` to `.env.local` and add the configuration values from your Firebase project.
 
-   ```bash
-   npx expo start
-   ```
+On Windows PowerShell:
 
-The Expo configuration references app icon, splash screen, and favicon files under `assets/`. Add the corresponding project assets before building or running a platform configuration that requires them.
+```powershell
+Copy-Item .env.example .env.local
+```
 
-## Current Implementation Notes
+On macOS or Linux:
 
-- Product images are currently converted to Base64 data URLs and stored with listing documents in Firestore.
+```bash
+cp .env.example .env.local
+```
+
+The app reads these `EXPO_PUBLIC_FIREBASE_*` variables in `src/firebaseConfig.js`.
+
+### 3. Configure Firestore security rules
+
+The repository includes `firestore.rules` to restrict listing access to signed-in accounts using the university email domain and to allow only the listing owner to edit or delete their listing.
+
+To deploy the rules with the Firebase CLI:
+
+```bash
+npm install -g firebase-tools
+firebase login
+firebase use --add
+firebase deploy --only firestore:rules
+```
+
+When running `firebase use --add`, select the Firebase project that matches the values in your `.env.local` file.
+
+### 4. Start the app
+
+```bash
+npx expo start
+```
+
+## Implementation Notes
+
+- Product images are currently converted to Base64 data URLs and stored with listing documents in Firestore. Large images may exceed Firestore's document size limit.
 - Exchange proposals are prepared in the device's email application; they are not stored as an in-app messaging workflow.
-- The university email-domain check is implemented in the client application. Production access control must also be enforced with Firebase Authentication settings and Firestore Security Rules.
+- The university email-domain check is implemented in the client and reinforced by the Firestore rules. A domain check alone does not verify that an email address belongs to an active student; enable and enforce email verification if that is required for real users.
+- App icons and splash artwork are not included yet. The Expo configuration does not reference missing template image files, so the repository can be cloned without those assets.
 
 ## Security
 
-Environment files containing local configuration are excluded from Git. The `EXPO_PUBLIC_*` variables are bundled into the client application and must not be treated as server-side secrets. Configure Firebase API-key restrictions and Firestore Security Rules before using the application with real users or data.
+- Do not commit `.env.local` or other files containing local Firebase configuration.
+- `EXPO_PUBLIC_*` variables are bundled into the client application and must not be treated as server-side secrets.
+- Configure Firebase API-key restrictions and review Firestore Security Rules before using the app with real users or data.

@@ -51,7 +51,7 @@ CampusSwap is a mobile marketplace concept for university students to list, disc
 ### 1. Install dependencies
 
 ```bash
-npm install
+npm ci
 ```
 
 ### 2. Configure Firebase
